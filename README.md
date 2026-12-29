@@ -2,7 +2,7 @@
 
 Local Windows 11 investigation aid: decoy files reveal programs that go looking for passwords.
 
-**Experimental.** Not yet tested as an installed product. Do not use it on a computer you rely on.
+**Experimental.** . Do not use it on a computer you rely on.
 
 Build and test (Windows 11, .NET 10 SDK):
 
