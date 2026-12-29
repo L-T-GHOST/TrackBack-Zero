@@ -1,0 +1,14 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore TrackBackZero.slnx
+      - run: dotnet list TrackBackZero.slnx package --vulnerable --include-transitive
+      - run: dotnet build TrackBackZero.slnx --no-restore -c Release
+      - run: dotnet test TrackBackZero.slnx --no-build -c Release

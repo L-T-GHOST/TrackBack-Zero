@@ -1,0 +1,15 @@
+<!-- Optional. Install Sysmon yourself, on a test VM only. TrackBack Zero never installs it. -->
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <EventFiltering>
+    <ProcessCreate onmatch="exclude" />
+    <NetworkConnect onmatch="exclude" />
+    <FileCreate onmatch="include">
+      <TargetFilename condition="contains">\Users\</TargetFilename>
+    </FileCreate>
+    <RegistryEvent onmatch="include">
+      <TargetObject condition="contains">\CurrentVersion\Run</TargetObject>
+    </RegistryEvent>
+    <DnsQuery onmatch="exclude" />
+  </EventFiltering>
+</Sysmon>

@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/TrackBackZero.Core/TrackBackZero.Core.csproj" />
+  <Project Path="src/TrackBackZero.Data/TrackBackZero.Data.csproj" />
+  <Project Path="src/TrackBackZero.Service/TrackBackZero.Service.csproj" />
+  <Project Path="src/TrackBackZero.Setup/TrackBackZero.Setup.csproj" />
+  <Project Path="src/TrackBackZero.App/TrackBackZero.App.csproj" />
+  <Project Path="tests/TrackBackZero.Tests/TrackBackZero.Tests.csproj" />
+</Solution>
