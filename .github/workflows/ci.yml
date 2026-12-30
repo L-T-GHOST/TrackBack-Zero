@@ -1,5 +1,5 @@
 name: ci
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
     runs-on: windows-latest
@@ -12,3 +12,22 @@ jobs:
       - run: dotnet list TrackBackZero.slnx package --vulnerable --include-transitive
       - run: dotnet build TrackBackZero.slnx --no-restore -c Release
       - run: dotnet test TrackBackZero.slnx --no-build -c Release
+      - name: Publish programs (no .NET install needed to run them)
+        run: |
+          dotnet publish src/TrackBackZero.Service -c Release -r win-x64 --self-contained -o package/publish
+          dotnet publish src/TrackBackZero.Setup -c Release -r win-x64 --self-contained -o package/publish
+          dotnet publish src/TrackBackZero.App -c Release -r win-x64 --self-contained -o package/app
+          Copy-Item scripts, docs -Destination package -Recurse
+      - name: Start-up check of the built programs
+        run: |
+          ./package/publish/TrackBackZero.Setup.exe
+          if ($LASTEXITCODE -ne 2) { throw "Setup tool did not start (exit $LASTEXITCODE)." }
+          foreach ($f in 'publish/TrackBackZero.Service.exe', 'app/TrackBackZero.App.exe') {
+            if (-not (Test-Path "package/$f")) { throw "$f is missing." }
+          }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TrackBackZero-windows
+          path: package
+          if-no-files-found: error
