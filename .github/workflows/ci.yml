@@ -1,5 +1,7 @@
 name: ci
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -31,3 +33,15 @@ jobs:
           name: TrackBackZero-windows
           path: package
           if-no-files-found: error
+      - name: Publish as an experimental pre-release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive -Path package/* -DestinationPath TrackBackZero-win-x64.zip
+          gh release view v0.1 *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v0.1 TrackBackZero-win-x64.zip --prerelease --target $env:GITHUB_SHA --title "TrackBack Zero 0.1 (experimental)" --notes "Experimental and unsigned. For a Windows 11 virtual machine only; do not use on a computer you rely on. Extract, then follow README.md."
+          } else {
+            gh release upload v0.1 TrackBackZero-win-x64.zip --clobber
+          }
