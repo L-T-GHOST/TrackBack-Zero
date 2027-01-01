@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackBack Zero — Credential Exposure &amp; Software Origin Investigator</title>
+  <style>
+    :root {
+      --bg: #070d18;
+      --bg-card: #0f172a;
+      --bg-elevated: #162036;
+      --border: #253350;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 18% 0%, #10213d 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 13, 24, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(37, 51, 80, 0.7);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; gap: 16px; flex-wrap: wrap;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    /* Hero */
+    .hero { padding: 68px 0 42px; text-align: center; }
+    .pill-row {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;
+    }
+    .pill {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+    }
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.35); color: var(--amber);
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #fff;
+      margin-bottom: 14px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--accent), #60a5fa);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .tagline {
+      max-width: 720px; margin: 0 auto 28px;
+      font-size: clamp(1rem, 2vw, 1.18rem); color: var(--muted);
+    }
+    .cta-row {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-2), #0284c7); color: #fff;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--bg-elevated); color: #fff; border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-outline {
+      background: transparent; color: var(--muted); border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Native App Notice */
+    .notice {
+      max-width: 860px; margin: 0 auto 48px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px; padding: 14px 18px;
+      text-align: left; font-size: 0.92rem; color: #fef3c7;
+    }
+    .notice strong { color: var(--amber); }
+
+    /* Sections */
+    section { padding: 38px 0; }
+    .section-head { margin-bottom: 22px; }
+    .section-head h2 { font-size: 1.55rem; color: #fff; margin-bottom: 6px; }
+    .section-head p { color: var(--muted); font-size: 0.95rem; }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px;
+    }
+
+    /* Interactive 6-Stage Workflow */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .step-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; text-align: left; cursor: pointer; color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .step-btn:hover { border-color: var(--accent); }
+    .step-btn.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    .step-num { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); display: block; margin-bottom: 2px; }
+    .step-title { font-weight: 700; font-size: 0.95rem; }
+    .step-detail {
+      background: #0a1222; border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start;
+    }
+    .step-detail h3 { color: #fff; font-size: 1.08rem; margin-bottom: 6px; }
+    .step-detail p { color: var(--muted); font-size: 0.92rem; }
+    .step-tag {
+      font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* Filter Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      background: var(--bg-elevated); color: var(--muted); border: 1px solid var(--border);
+      padding: 6px 13px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid rgba(37, 51, 80, 0.6); }
+    th { background: #111c33; color: #fff; font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.35px; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.05); }
+    code {
+      font-family: var(--mono); font-size: 0.83rem;
+      background: rgba(148, 163, 184, 0.12); padding: 2px 6px; border-radius: 5px; color: #f1f5f9;
+    }
+    .denied-note { margin-top: 12px; font-size: 0.84rem; color: var(--muted); }
+
+    /* Rule Engine Simulator */
+    .score-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: #0a1222; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 18px; margin-bottom: 14px;
+    }
+    .score-val { font-size: 1.5rem; font-weight: 800; color: #fff; font-family: var(--mono); }
+    .tier-badge {
+      font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 999px; text-transform: uppercase;
+    }
+    .tier-Low { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .tier-Medium { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .tier-High { background: rgba(251, 191, 36, 0.15); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .tier-CriticalReview { background: rgba(248, 113, 113, 0.15); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.4); }
+    .pts-pos { color: var(--amber); font-family: var(--mono); font-weight: 700; }
+    .pts-neg { color: var(--green); font-family: var(--mono); font-weight: 700; }
+    .rule-toggle { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Verification Box */
+    .verify-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: #0a1222; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-top: 10px;
+    }
+    .verify-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); display: block; margin-bottom: 3px; }
+    .verify-value { font-family: var(--mono); font-size: 0.85rem; color: #f8fafc; word-break: break-all; }
+    .copy-btn {
+      background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border); margin-top: 40px; padding: 26px 0 42px;
+      text-align: center; color: var(--muted); font-size: 0.86rem;
+    }
+
+    @media (max-width: 680px) {
+      .step-detail { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>TrackBack Zero</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#workflow">Workflow</a>
+        <a href="#decoys">Synthetic Decoys</a>
+        <a href="#rules">Scoring Rules</a>
+        <a href="#verify">Verify v0.1</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill">Windows 11 x64</span>
+        <span class="pill">.NET 10 LTS</span>
+        <span class="pill">Local-First &bull; Zero Cloud</span>
+        <span class="pill warn">v0.1 Experimental</span>
+      </div>
+      <h1>Make hidden credential discovery <span>visible.</span></h1>
+      <p class="tagline">
+        TrackBack Zero is a local-first Windows 11 investigation aid. Harmless synthetic decoy files reveal when unfamiliar programs go looking for passwords—then trace process identity, software origin, and evidence timelines without ever risking a real secret.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">
+          &#11015; Download v0.1 (Windows x64)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/L-T-GHOST/TrackBack-Zero" target="_blank" rel="noopener">
+          &#128187; GitHub Repo
+        </a>
+        <a class="btn btn-outline" id="demoVideoBtn" href="#YOUR_GOOGLE_DRIVE_DEMO_VIDEO_URL" onclick="return demoPlaceholderClick(event)">
+          &#9654; Demo Video (Google Drive)
+        </a>
+      </div>
+
+      <div class="notice">
+        <strong>Native Windows 11 Desktop App — Not a Browser App:</strong>
+        TrackBack Zero runs locally as a C# / .NET 10 LTS solution (WPF desktop UI + Windows Worker Service + Named Pipe IPC + SQLite + Windows Security Event <code>4663</code>). It is distributed as a self-contained, unsigned experimental <code>win-x64</code> package—test full service installation inside a <strong>Windows 11 virtual machine</strong> only.
+      </div>
+    </section>
+
+    <!-- 1. Interactive 6-Stage Workflow -->
+    <section id="workflow">
+      <div class="section-head">
+        <h2>6-Stage Event 4663 Investigation Workflow</h2>
+        <p>Click any stage to inspect what TrackBack Zero does locally and which module handles it.</p>
+      </div>
+      <div class="card">
+        <div class="steps-grid" id="stepsGrid"></div>
+        <div class="step-detail" id="stepDetail"></div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive 7 Synthetic Decoys -->
+    <section id="decoys">
+      <div class="section-head">
+        <h2>7 Curated Synthetic Decoy Files</h2>
+        <p>Every decoy contains random non-functional <code>Dummy-&lt;hex&gt;</code> values and reserved <code>.invalid</code> domains.</p>
+      </div>
+      <div class="card">
+        <div class="tabs" id="decoyTabs">
+          <button class="tab active" data-folder="ALL">All Folders (7)</button>
+          <button class="tab" data-folder="Account Backup">Account Backup (3)</button>
+          <button class="tab" data-folder="Project Config">Project Config (4)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Folder (under %USERPROFILE%)</th>
+                <th>Filename</th>
+                <th>Format</th>
+                <th>Synthetic Content</th>
+              </tr>
+            </thead>
+            <tbody id="decoyBody"></tbody>
+          </table>
+        </div>
+        <p class="denied-note">
+          <strong>Explicitly denied locations:</strong>
+          <code>AppData</code>, <code>.ssh</code>, <code>.aws</code>, <code>.azure</code>, <code>.kube</code>, <code>.gnupg</code>, <code>.docker</code>, and <code>OneDrive*</code>. Reparse points/junctions are also rejected.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Interactive R001-R012 Rule Engine -->
+    <section id="rules">
+      <div class="section-head">
+        <h2>Interactive Scoring Simulator (Ruleset v1: R001&ndash;R012)</h2>
+        <p>Toggle rules to see how TrackBack Zero computes transparent review priority (0&ndash;100). Score is a <em>review priority</em>, never a malware verdict.</p>
+      </div>
+      <div class="card">
+        <div class="score-bar">
+          <div>
+            <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px;">Calculated Priority Score</div>
+            <div class="score-val"><span id="scoreNum">20</span> / 100</div>
+          </div>
+          <div>
+            <span class="tier-badge tier-Low" id="tierBadge">Low</span>
+          </div>
+          <button class="copy-btn" onclick="resetRules()">Reset Default</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:44px;">Active</th>
+                <th>Rule ID</th>
+                <th>Points</th>
+                <th>Explanation</th>
+              </tr>
+            </thead>
+            <tbody id="rulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Verification Box -->
+    <section id="verify">
+      <div class="section-head">
+        <h2>Verify the v0.1 Release Integrity</h2>
+        <p>Confirm your downloaded <code>TrackBackZero-win-x64.zip</code> matches the published SHA-256 checksum before extracting.</p>
+      </div>
+      <div class="card">
+        <div class="verify-row">
+          <div style="flex:1; min-width:220px;">
+            <span class="verify-label">v0.1 SHA-256 Checksum (TrackBackZero-win-x64.zip)</span>
+            <span class="verify-value" id="shaValue">56a93c4f2545d6aee889c62223fb6bb22d4d20df21dc63fa8f8d79ec1a06df6b</span>
+          </div>
+          <button class="copy-btn" onclick="copyText('shaValue', this)">Copy Hash</button>
+        </div>
+
+        <div class="verify-row">
+          <div style="flex:1; min-width:220px;">
+            <span class="verify-label">PowerShell Verification Command</span>
+            <span class="verify-value" id="psCmd">Get-FileHash .\TrackBackZero-win-x64.zip -Algorithm SHA256</span>
+          </div>
+          <button class="copy-btn" onclick="copyText('psCmd', this)">Copy Command</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      TrackBack Zero &bull; Team <strong>NOTDECIDED</strong> (Leader: Vidit Vinod Palarpwar) &bull; <strong>VIT-AP</strong><br />
+      Local-first &bull; Synthetic data only &bull; Zero cloud telemetry &bull; 28 xUnit tests across 11 suites &bull; Built on GitHub Actions
+    </div>
+  </footer>
+
+  <script>
+    const STEPS = [
+      {
+        num: "01", title: "Prepare", module: "TrackBackZero.Setup / Service",
+        desc: "Registers the local background Windows Worker Service, records enabled event sources, and keeps all evidence strictly inside C:\\ProgramData\\TrackBackZero."
+      },
+      {
+        num: "02", title: "Place", module: "DecoyPlacement / DecoyGenerator",
+        desc: "Creates 7 synthetic credential-lookalike files across Account Backup and Project Config using random Dummy-<hex> strings and reserved .invalid domains."
+      },
+      {
+        num: "03", title: "Notice", module: "SecurityLogSource / Event4663Parser",
+        desc: "Attaches targeted per-file SACLs to only registered decoys. Hardened XML parsing (DTDs prohibited, 64 KB cap) captures matching Windows Security Event 4663 reads."
+      },
+      {
+        num: "04", title: "Identify", module: "ProcessResolver / Authenticode",
+        desc: "Resolves process identity using stable keys (ProcessGUID or PID + start time), hashes the executable (SHA-256), and checks Authenticode signature status and publisher."
+      },
+      {
+        num: "05", title: "Connect", module: "FileOrigin / SysmonParser",
+        desc: "Reads Mark-of-the-Web (:Zone.Identifier) while stripping sensitive URL query tokens, and optionally correlates Sysmon process, registry, DNS, and network context."
+      },
+      {
+        num: "06", title: "Review", module: "RuleEngine / QuarantineService",
+        desc: "Explains priority with rules R001–R012 inside the 7-tab WPF app. Exports redacted reports, supports Expected allowlisting, and gates optional quarantine behind two confirmations."
+      }
+    ];
+
+    const DECOYS = [
+      { folder: "Account Backup", file: "accounts-backup.txt", format: "Text", note: "Fake mail/vpn accounts on *.example.invalid" },
+      { folder: "Account Backup", file: "passwords-export.csv", format: "CSV", note: "Generic CSV rows with Dummy-<hex> values" },
+      { folder: "Account Backup", file: "vault-export.json", format: "VaultExport JSON", note: "Generic lookalike (not any real vault format)" },
+      { folder: "Project Config", file: ".env", format: "Dotenv", note: "Fake DB_PASSWORD & API_KEY placeholders" },
+      { folder: "Project Config", file: "settings.ini", format: "INI", note: "Fake ftp.example.invalid backup credentials" },
+      { folder: "Project Config", file: "app.config", format: "XML Config", note: "Fake SmtpHost & SmtpPassword appSettings" },
+      { folder: "Project Config", file: "service-accounts.json", format: "JSON", note: "Fake db.example.invalid svc_report record" }
+    ];
+
+    const RULES = [
+      { id: "R001", pts: 20, defaultOn: true, locked: true, desc: "A program read a decoy file." },
+      { id: "R002", pts: 25, defaultOn: false, desc: "The program is not digitally signed." },
+      { id: "R003", pts: 35, defaultOn: false, desc: "The program's digital signature is invalid." },
+      { id: "R004", pts: 10, defaultOn: false, desc: "The signature could not be checked." },
+      { id: "R005", pts: 15, defaultOn: false, desc: "Runs from a user-writable folder (\\Users\\, \\ProgramData\\, \\Temp\\)." },
+      { id: "R006", pts: 10, defaultOn: false, desc: "Marked with Mark-of-the-Web (downloaded from the internet)." },
+      { id: "R007", pts: 20, defaultOn: false, desc: "Same program read multiple decoys within 5 minutes." },
+      { id: "R008", pts: 10, defaultOn: false, desc: "Reader is a shell or script tool (powershell, cmd, python, etc.)." },
+      { id: "R009", pts: 15, defaultOn: false, desc: "Same program made an outbound connection (optional Sysmon)." },
+      { id: "R010", pts: -15, defaultOn: false, desc: "Recognised Microsoft-signed Windows indexing or security component." },
+      { id: "R011", pts: -30, defaultOn: false, desc: "User marked this exact program and decoy as expected." },
+      { id: "R012", pts: 10, defaultOn: false, desc: "Process could not be identified (confidence limited)." }
+    ];
+
+    // Workflow render
+    const stepsGrid = document.getElementById("stepsGrid");
+    const stepDetail = document.getElementById("stepDetail");
+    function renderStep(idx) {
+      document.querySelectorAll(".step-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      const s = STEPS[idx];
+      stepDetail.innerHTML = `
+        <div>
+          <h3>${s.num}. ${s.title}</h3>
+          <p>${s.desc}</p>
+        </div>
+        <span class="step-tag">${s.module}</span>
+      `;
+    }
+    STEPS.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.className = "step-btn" + (i === 0 ? " active" : "");
+      btn.innerHTML = `<span class="step-num">STAGE ${s.num}</span><span class="step-title">${s.title}</span>`;
+      btn.onclick = () => renderStep(i);
+      stepsGrid.appendChild(btn);
+    });
+    renderStep(0);
+
+    // Decoys render
+    const decoyBody = document.getElementById("decoyBody");
+    function renderDecoys(filter) {
+      const items = filter === "ALL" ? DECOYS : DECOYS.filter(d => d.folder === filter);
+      decoyBody.innerHTML = items.map(d => `
+        <tr>
+          <td><code>${d.folder}</code></td>
+          <td><code>${d.file}</code></td>
+          <td>${d.format}</td>
+          <td style="color:var(--muted)">${d.note}</td>
+        </tr>
+      `).join("");
+    }
+    document.querySelectorAll("#decoyTabs .tab").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll("#decoyTabs .tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderDecoys(tab.dataset.folder);
+      };
+    });
+    renderDecoys("ALL");
+
+    // Rules simulator
+    const rulesBody = document.getElementById("rulesBody");
+    const activeRules = new Set(RULES.filter(r => r.defaultOn).map(r => r.id));
+
+    function updateScore() {
+      let sum = 0;
+      RULES.forEach(r => { if (activeRules.has(r.id)) sum += r.pts; });
+      const clamped = Math.max(0, Math.min(100, sum));
+      const tier = clamped >= 74 ? "CriticalReview" : clamped >= 48 ? "High" : clamped >= 22 ? "Medium" : "Low";
+      document.getElementById("scoreNum").textContent = clamped;
+      const badge = document.getElementById("tierBadge");
+      badge.textContent = tier;
+      badge.className = `tier-badge tier-${tier}`;
+    }
+
+    function renderRules() {
+      rulesBody.innerHTML = RULES.map(r => `
+        <tr>
+          <td><input class="rule-toggle" type="checkbox" ${activeRules.has(r.id) ? "checked" : ""} ${r.locked ? "disabled" : ""} data-id="${r.id}" /></td>
+          <td><code>${r.id}</code></td>
+          <td class="${r.pts >= 0 ? "pts-pos" : "pts-neg"}">${r.pts >= 0 ? "+" + r.pts : r.pts}</td>
+          <td>${r.desc}</td>
+        </tr>
+      `).join("");
+      rulesBody.querySelectorAll(".rule-toggle").forEach(cb => {
+        cb.onchange = () => {
+          if (cb.checked) activeRules.add(cb.dataset.id);
+          else activeRules.delete(cb.dataset.id);
+          updateScore();
+        };
+      });
+      updateScore();
+    }
+
+    function resetRules() {
+      activeRules.clear();
+      RULES.filter(r => r.defaultOn).forEach(r => activeRules.add(r.id));
+      renderRules();
+    }
+    renderRules();
+
+    // Copy helper
+    function copyText(elId, btn) {
+      const text = document.getElementById(elId).textContent.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      });
+    }
+
+    function demoPlaceholderClick(e) {
+      const href = document.getElementById("demoVideoBtn").getAttribute("href");
+      if (href.startsWith("#YOUR_GOOGLE_DRIVE")) {
+        e.preventDefault();
+        alert("Placeholder link — replace #YOUR_GOOGLE_DRIVE_DEMO_VIDEO_URL in docs/index.html with your public Google Drive demo video URL.");
+        return false;
+      }
+      return true;
+    }
+  </script>
+</body>
+</html>
