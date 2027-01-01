@@ -7,781 +7,617 @@
   <meta name="description" content="Local-first Windows 11 credential exposure and software origin investigator built in C# and .NET 10 LTS." />
   <style>
     :root {
-      --bg: #090d14;
-      --surface: #0f1623;
-      --card: rgba(17, 24, 39, 0.78);
-      --card-solid: #111827;
-      --elevated: #161f31;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.24);
-      --text: #f8fafc;
-      --text-soft: #cbd5e1;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --cyan: #22d3ee;
-      --cyan-soft: rgba(34, 211, 238, 0.11);
-      --cyan-border: rgba(34, 211, 238, 0.30);
-      --emerald: #34d399;
-      --emerald-soft: rgba(52, 211, 153, 0.11);
-      --emerald-border: rgba(52, 211, 153, 0.30);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.10);
-      --amber-border: rgba(251, 191, 36, 0.28);
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.11);
-      --rose-border: rgba(251, 113, 133, 0.32);
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --stone: #f1efe9;
+      --border: #e2dfd7;
+      --border-strong: #cfcbc1;
+      --ink: #18181b;
+      --muted: #52525b;
+      --dim: #71717a;
+      --accent: #155e4b;
+      --accent-hover: #0f4739;
+      --accent-tint: #e8f2ef;
+      --accent-border: #b8d8cf;
+      --low-ink: #52525b;
+      --low-bg: #f1efe9;
+      --low-bd: #d6d3cb;
+      --med-ink: #92400e;
+      --med-bg: #fef3c7;
+      --med-bd: #f5d887;
+      --high-ink: #b45309;
+      --high-bg: #ffedd5;
+      --high-bd: #f8cfa0;
+      --crit-ink: #991b1b;
+      --crit-bg: #fee2e2;
+      --crit-bd: #f5b5b5;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --radius: 14px;
-      --radius-sm: 10px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       font-family: var(--sans);
-      background-color: var(--bg);
-      color: var(--text);
+      background: var(--bg);
+      color: var(--ink);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      min-height: 100vh;
-      position: relative;
-    }
-
-    /* Subtle architectural grid + ambient top glow (no heavy neon) */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
-    }
-    body::after {
-      content: "";
-      position: fixed;
-      top: -180px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 980px;
-      height: 520px;
-      z-index: -1;
-      pointer-events: none;
-      background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.09) 0%, rgba(52, 211, 153, 0.03) 40%, transparent 72%);
     }
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Navbar */
-    .navbar {
+    /* Header */
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(9, 13, 20, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      z-index: 40;
+      background: rgba(248, 247, 244, 0.96);
       border-bottom: 1px solid var(--border);
     }
-    .nav-inner {
+    .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 62px;
+      height: 58px;
       gap: 16px;
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      color: var(--text);
+      gap: 9px;
+      color: var(--ink);
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       letter-spacing: -0.01em;
       white-space: nowrap;
     }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      background: var(--cyan-soft);
-      border: 1px solid var(--cyan-border);
-      color: var(--cyan);
+    .brand-square {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
     }
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
       font-size: 0.875rem;
       font-weight: 500;
-      transition: color 0.16s ease;
       white-space: nowrap;
     }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a.nav-dl {
+      color: var(--accent);
       font-weight: 600;
-      color: var(--cyan) !important;
-      background: var(--cyan-soft);
-      border: 1px solid var(--cyan-border);
-      transition: background 0.16s ease, border-color 0.16s ease;
     }
-    .nav-cta:hover {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: var(--cyan);
-    }
+    .nav-links a.nav-dl:hover { color: var(--accent-hover); }
 
     /* Hero */
     .hero {
-      padding: 76px 0 40px;
-      text-align: center;
+      padding: 56px 0 32px;
+      border-bottom: 1px solid var(--border);
     }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(17, 24, 39, 0.85);
-      border: 1px solid var(--border-strong);
+    .meta-line {
       font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--text-soft);
-      letter-spacing: 0.02em;
-      margin-bottom: 26px;
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
-    }
-    .hero h1 {
-      font-size: clamp(2.15rem, 4.9vw, 3.65rem);
-      font-weight: 800;
-      line-height: 1.08;
-      letter-spacing: -0.032em;
-      max-width: 820px;
-      margin: 0 auto 18px;
-      color: var(--text);
-    }
-    .hero h1 .accent {
-      color: var(--cyan);
-    }
-    .hero-copy {
-      max-width: 660px;
-      margin: 0 auto 30px;
-      font-size: clamp(0.98rem, 1.7vw, 1.12rem);
+      font-size: 0.78rem;
       color: var(--muted);
-      line-height: 1.65;
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
     }
-    .cta-group {
+    .meta-line span { color: var(--accent); font-weight: 600; }
+    .hero h1 {
+      font-size: clamp(2rem, 4.4vw, 3rem);
+      font-weight: 750;
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+      color: var(--ink);
+      max-width: 760px;
+      margin-bottom: 16px;
+    }
+    .lead {
+      font-size: clamp(1rem, 1.8vw, 1.1rem);
+      color: var(--muted);
+      max-width: 680px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+    .actions {
       display: flex;
-      justify-content: center;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 34px;
+      gap: 10px;
+      margin-bottom: 24px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 10px;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 6px;
       font-family: var(--sans);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .btn:active { transform: translateY(1px); }
-    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .btn-primary {
-      background: var(--cyan);
-      color: #061019;
-      box-shadow: 0 8px 28px rgba(34, 211, 238, 0.22);
+      background: var(--accent);
+      color: #ffffff;
     }
-    .btn-primary:hover { background: #38e0f7; }
+    .btn-primary:hover { background: var(--accent-hover); }
     .btn-secondary {
-      background: var(--card-solid);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--ink);
       border-color: var(--border-strong);
     }
-    .btn-secondary:hover {
-      border-color: var(--cyan-border);
-      background: var(--elevated);
-    }
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      border-color: var(--border);
-    }
-    .btn-ghost:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-      background: rgba(255, 255, 255, 0.03);
-    }
+    .btn-secondary:hover { background: var(--stone); }
 
-    /* Trust Bar */
-    .trust-bar {
+    .facts-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      max-width: 820px;
-      margin: 0 auto 28px;
-      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 6px;
+      background: var(--surface);
       overflow: hidden;
-      backdrop-filter: blur(8px);
+      margin-bottom: 18px;
     }
-    .trust-item {
-      padding: 14px 12px;
-      text-align: center;
+    .fact {
+      padding: 12px 14px;
       border-right: 1px solid var(--border);
     }
-    .trust-item:last-child { border-right: none; }
-    .trust-num {
+    .fact:last-child { border-right: none; }
+    .fact-val {
       font-family: var(--mono);
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--ink);
       display: block;
     }
-    .trust-num.emerald { color: var(--emerald); }
-    .trust-num.cyan { color: var(--cyan); }
-    .trust-label {
-      font-size: 0.75rem;
+    .fact-label {
+      font-size: 0.78rem;
       color: var(--muted);
       display: block;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
-    /* Native App Notice */
-    .native-banner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      text-align: left;
-      padding: 14px 16px;
-      border-radius: 11px;
-      background: rgba(17, 24, 39, 0.72);
-      border: 1px solid var(--amber-border);
-      color: var(--text-soft);
-      font-size: 0.87rem;
+    .advisory-note {
+      padding: 12px 15px;
+      background: var(--stone);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.88rem;
+      color: var(--muted);
       line-height: 1.55;
     }
-    .native-banner svg {
-      width: 18px;
-      height: 18px;
-      color: var(--amber);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .native-banner strong { color: var(--text); }
+    .advisory-note strong { color: var(--ink); }
 
     /* Sections */
-    section { padding: 44px 0; }
-    .section-header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
+    section.block {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .eyebrow {
+    section.block:last-of-type { border-bottom: none; }
+    .sec-head { margin-bottom: 20px; }
+    .sec-kicker {
       font-family: var(--mono);
-      font-size: 0.73rem;
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--cyan);
-      margin-bottom: 6px;
+      letter-spacing: 0.06em;
       display: block;
+      margin-bottom: 4px;
     }
-    .section-header h2 {
-      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
-      font-weight: 750;
+    .sec-head h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--text);
+      color: var(--ink);
+      margin-bottom: 4px;
     }
-    .section-header p {
-      color: var(--muted);
+    .sec-head p {
       font-size: 0.92rem;
-      max-width: 640px;
-      margin-top: 4px;
+      color: var(--muted);
+      max-width: 680px;
     }
 
-    .glass-card {
-      background: var(--card);
+    /* Demo Video */
+    .video-frame {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      border-radius: 6px;
+      overflow: hidden;
     }
+    .video-frame video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #000000;
+    }
+    .video-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .video-caption a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .video-caption a:hover { text-decoration: underline; }
 
-    /* 6-Stage Horizontal Stepper */
+    /* Stepper */
     .stepper {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 18px;
-      position: relative;
+      gap: 6px;
+      margin-bottom: 14px;
     }
     .step-btn {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-      padding: 13px 13px;
-      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      border-radius: 5px;
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
       text-align: left;
+      cursor: pointer;
       font-family: var(--sans);
-      transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease, color 0.16s ease;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .step-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-      transform: translateY(-1px);
-    }
+    .step-btn:hover { background: var(--stone); }
     .step-btn.active {
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
-      color: var(--text);
+      background: var(--accent-tint);
+      border-color: var(--accent);
     }
-    .step-btn.active::after {
-      content: "";
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      bottom: -1px;
-      height: 2px;
-      background: var(--cyan);
-      border-radius: 2px;
-    }
-    .step-code {
+    .step-num {
+      display: block;
       font-family: var(--mono);
       font-size: 0.7rem;
       color: var(--dim);
-      letter-spacing: 0.04em;
+      margin-bottom: 2px;
     }
-    .step-btn.active .step-code { color: var(--cyan); }
-    .step-name {
-      font-weight: 650;
-      font-size: 0.92rem;
+    .step-btn.active .step-num { color: var(--accent); font-weight: 700; }
+    .step-title {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
     }
-
-    .step-panel {
+    .step-detail {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 20px;
+      gap: 16px;
       align-items: center;
-      padding: 20px;
-      border-radius: var(--radius-sm);
-      background: var(--bg);
+      padding: 18px 20px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      transition: opacity 0.18s ease;
+      border-radius: 6px;
     }
-    .step-panel-kicker {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--emerald);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+    .step-detail h3 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--ink);
       margin-bottom: 4px;
     }
-    .step-panel h3 {
-      font-size: 1.12rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-    .step-panel p {
-      font-size: 0.92rem;
+    .step-detail p {
+      font-size: 0.9rem;
       color: var(--muted);
-      line-height: 1.6;
-      max-width: 720px;
+      line-height: 1.58;
     }
-    .module-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 13px;
-      border-radius: 9px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
+    .module-pill {
       font-family: var(--mono);
       font-size: 0.78rem;
-      color: var(--cyan);
+      color: var(--accent);
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      padding: 6px 10px;
+      border-radius: 4px;
       white-space: nowrap;
     }
-    .module-chip svg { width: 14px; height: 14px; color: var(--emerald); }
 
-    /* Filter Pills */
+    /* Filter tabs */
     .filter-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .filter-btn {
-      padding: 6px 13px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 4px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
       font-family: var(--sans);
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.83rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .filter-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-btn:hover { background: var(--stone); color: var(--ink); }
     .filter-btn.active {
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
-      color: var(--cyan);
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
     }
 
     /* Tables */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--bg);
+      border-radius: 6px;
     }
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.87rem;
-      min-width: 560px;
+      min-width: 540px;
     }
     thead th {
-      padding: 11px 14px;
+      padding: 10px 14px;
       text-align: left;
-      font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      background: var(--surface);
+      background: var(--stone);
       border-bottom: 1px solid var(--border);
     }
     tbody td {
-      padding: 12px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-      color: var(--text-soft);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
       vertical-align: middle;
     }
     tbody tr:last-child td { border-bottom: none; }
-    tbody tr { transition: background 0.14s ease; }
-    tbody tr:hover { background: rgba(34, 211, 238, 0.04); }
+    tbody tr:hover { background: #faf9f6; }
 
-    code.mono, .mono-pill {
+    code.inline {
       font-family: var(--mono);
       font-size: 0.8rem;
-      color: var(--text);
-      background: rgba(148, 163, 184, 0.1);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      padding: 2px 7px;
-      border-radius: 6px;
+      color: var(--ink);
+      background: var(--stone);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
       white-space: nowrap;
     }
-    .tag {
-      display: inline-flex;
-      align-items: center;
+    .fmt-badge {
+      display: inline-block;
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald);
-      white-space: nowrap;
+      color: var(--muted);
+      background: var(--stone);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
     }
-    .tag.cyan {
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
-      color: var(--cyan);
+    .denied-note {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.65;
     }
-    .denied-box {
-      margin-top: 14px;
-      padding: 11px 14px;
-      border-radius: 9px;
+
+    /* Rule simulator */
+    .score-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
     }
-    .denied-box strong { color: var(--text-soft); }
-
-    /* Rule Simulator */
-    .meter-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 18px 20px;
-      margin-bottom: 16px;
-    }
-    .meter-top {
+    .score-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .score-readout {
+    .score-group {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .score-big {
+    .score-val {
       font-family: var(--mono);
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
       line-height: 1;
-      color: var(--text);
     }
-    .score-denom {
+    .score-of {
       font-family: var(--mono);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--dim);
     }
-    .severity-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .sev-badge {
       font-family: var(--mono);
       font-size: 0.74rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 4px 11px;
-      border-radius: 999px;
-      transition: all 0.2s ease;
+      padding: 3px 9px;
+      border-radius: 4px;
+      border: 1px solid transparent;
     }
-    .sev-Low { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
-    .sev-Medium { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--cyan-border); }
-    .sev-High { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
-    .sev-Critical { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .sev-Low { color: var(--low-ink); background: var(--low-bg); border-color: var(--low-bd); }
+    .sev-Medium { color: var(--med-ink); background: var(--med-bg); border-color: var(--med-bd); }
+    .sev-High { color: var(--high-ink); background: var(--high-bg); border-color: var(--high-bd); }
+    .sev-Critical { color: var(--crit-ink); background: var(--crit-bg); border-color: var(--crit-bd); }
 
     .meter-track {
       width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--elevated);
-      overflow: hidden;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--stone);
       border: 1px solid var(--border);
+      overflow: hidden;
     }
     .meter-fill {
       height: 100%;
       width: 20%;
-      border-radius: 999px;
-      background: var(--emerald);
-      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+      background: var(--accent);
+      transition: width 0.24s ease, background-color 0.2s ease;
     }
-    .meter-ticks {
+    .meter-scale {
       display: flex;
       justify-content: space-between;
       font-family: var(--mono);
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       color: var(--dim);
-      margin-top: 6px;
+      margin-top: 5px;
     }
 
     .rule-row { cursor: pointer; }
     .rule-row.locked { cursor: default; }
-    .rule-row.is-on { background: rgba(34, 211, 238, 0.05); }
+    .rule-row.selected { background: var(--accent-tint); }
+    .rule-row.selected:hover { background: var(--accent-tint); }
     .rule-check {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--cyan);
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
       cursor: pointer;
     }
-    .rule-check:disabled { cursor: not-allowed; opacity: 0.7; }
     .pts {
       font-family: var(--mono);
       font-size: 0.82rem;
       font-weight: 700;
       white-space: nowrap;
     }
-    .pts-pos { color: var(--amber); }
-    .pts-neg { color: var(--emerald); }
+    .pts-pos { color: var(--med-ink); }
+    .pts-neg { color: var(--accent); }
 
+    /* Small buttons */
     .btn-sm {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
       font-family: var(--sans);
       font-size: 0.8rem;
       font-weight: 600;
-      background: var(--surface);
-      color: var(--text-soft);
-      border: 1px solid var(--border-strong);
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
     }
-    .btn-sm:hover {
-      border-color: var(--cyan-border);
-      color: var(--cyan);
-    }
+    .btn-sm:hover { background: var(--stone); }
     .btn-sm.copied {
-      background: var(--emerald-soft);
-      border-color: var(--emerald-border);
-      color: var(--emerald);
+      background: var(--accent-tint);
+      border-color: var(--accent);
+      color: var(--accent);
     }
-    .btn-sm svg { width: 14px; height: 14px; }
 
-    /* Verification Box */
-    .verify-stack { display: grid; gap: 12px; }
-    .verify-item {
+    /* Verification */
+    .verify-list { display: grid; gap: 10px; }
+    .verify-box {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      padding: 15px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--bg);
+      padding: 13px 15px;
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 6px;
     }
     .verify-meta { flex: 1; min-width: 210px; }
     .verify-label {
       display: block;
-      font-family: var(--mono);
-      font-size: 0.7rem;
+      font-size: 0.74rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .verify-code {
       display: block;
       font-family: var(--mono);
       font-size: 0.82rem;
-      color: var(--text);
+      color: var(--ink);
       word-break: break-all;
-      line-height: 1.45;
     }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--border);
-      margin-top: 40px;
-      padding: 28px 0 40px;
+      padding: 24px 0 38px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
     .footer-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.84rem;
-      color: var(--muted);
+      gap: 12px;
     }
-    .footer-links {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .footer-links a {
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .footer-links a:hover { color: var(--cyan); }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--accent); }
 
-    /* Responsive */
-    @media (max-width: 960px) {
+    @media (max-width: 820px) {
       .stepper { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .step-panel { grid-template-columns: 1fr; align-items: flex-start; }
+      .step-detail { grid-template-columns: 1fr; }
     }
-    @media (max-width: 720px) {
+    @media (max-width: 640px) {
       .container { padding: 0 16px; }
-      .nav-links a:not(.nav-cta) { display: none; }
-      .hero { padding: 52px 0 28px; }
-      .trust-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .trust-item:nth-child(2) { border-right: none; }
-      .trust-item:nth-child(1),
-      .trust-item:nth-child(2) { border-bottom: 1px solid var(--border); }
-      .glass-card { padding: 16px; }
+      .nav-links a:not(.nav-dl) { display: none; }
+      .hero { padding: 40px 0 26px; }
+      .facts-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact:nth-child(2) { border-right: none; }
+      .fact:nth-child(1), .fact:nth-child(2) { border-bottom: 1px solid var(--border); }
       .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 420px) {
-      .cta-group { flex-direction: column; width: 100%; }
-      .cta-group .btn { width: 100%; }
-      .verify-item { align-items: flex-start; }
-      .verify-item .btn-sm { width: 100%; justify-content: center; }
+      .actions { flex-direction: column; }
+      .actions .btn { width: 100%; }
+      .verify-box .btn-sm { width: 100%; }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
+  <header class="site-header">
+    <div class="container nav">
       <a class="brand" href="#">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-        </span>
+        <span class="brand-square" aria-hidden="true"></span>
         <span>TrackBack Zero</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="#demo">Demo</a>
         <a href="#workflow">Workflow</a>
         <a href="#decoys">Decoys</a>
-        <a href="#rules">Rules</a>
+        <a href="#rules">Scoring</a>
         <a href="#verify">Verify</a>
-        <a class="nav-cta" href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">
-          v0.1 Release
-        </a>
+        <a class="nav-dl" href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">Download v0.1</a>
       </nav>
     </div>
   </header>
@@ -789,210 +625,166 @@
   <main class="container">
     <!-- Hero -->
     <section class="hero">
-      <div class="status-badge">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>v0.1 &middot; Windows 11 &middot; .NET 10 LTS &middot; Local-First</span>
-      </div>
-
-      <h1>Make hidden credential discovery <span class="accent">visible.</span></h1>
-      <p class="hero-copy">
-        Harmless synthetic decoys detect unexpected credential-seeking reads via Windows Event <code class="mono">4663</code>, then trace process identity, origin clues, and deterministic evidence timelines — with zero cloud uploads.
+      <div class="meta-line"><span>v0.1</span> &middot; Windows 11 (x64) &middot; C# / .NET 10 LTS &middot; Local-first</div>
+      <h1>Credential exposure and software origin investigator for Windows 11.</h1>
+      <p class="lead">
+        TrackBack Zero places seven synthetic decoy files on your machine to surface unexpected reads through Windows Security Event <code class="inline">4663</code>, then builds an explainable local timeline with process identity, signature status, and download clues.
       </p>
 
-      <div class="cta-group">
-        <a class="btn btn-primary" href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          Download v0.1 Release
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/L-T-GHOST/TrackBack-Zero" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          View GitHub Repo
-        </a>
-        <a class="btn btn-ghost" id="demoVideoBtn" href="#YOUR_GOOGLE_DRIVE_DEMO_VIDEO_URL" onclick="return handleDemoClick(event)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="5 3 19 12 5 21 5 3"/>
-          </svg>
-          Watch Demo
-        </a>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">Download v0.1 release</a>
+        <a class="btn btn-secondary" href="https://github.com/L-T-GHOST/TrackBack-Zero" target="_blank" rel="noopener">View GitHub repository</a>
       </div>
 
-      <div class="trust-bar" aria-label="Security guarantees">
-        <div class="trust-item">
-          <span class="trust-num emerald">0</span>
-          <span class="trust-label">Cloud Uploads</span>
+      <div class="facts-strip">
+        <div class="fact">
+          <span class="fact-val">0</span>
+          <span class="fact-label">Cloud uploads</span>
         </div>
-        <div class="trust-item">
-          <span class="trust-num emerald">0</span>
-          <span class="trust-label">Real Credentials</span>
+        <div class="fact">
+          <span class="fact-val">0</span>
+          <span class="fact-label">Real credentials stored</span>
         </div>
-        <div class="trust-item">
-          <span class="trust-num cyan">28/28</span>
-          <span class="trust-label">CI Tests</span>
+        <div class="fact">
+          <span class="fact-val">28 / 28</span>
+          <span class="fact-label">xUnit tests in CI</span>
         </div>
-        <div class="trust-item">
-          <span class="trust-num">Event 4663</span>
-          <span class="trust-label">Targeted Audit</span>
+        <div class="fact">
+          <span class="fact-val">Event 4663</span>
+          <span class="fact-label">Targeted SACL audit</span>
         </div>
       </div>
 
-      <div class="native-banner" role="note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-          <line x1="12" y1="9" x2="12" y2="13"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-        <div>
-          <strong>Native Windows 11 / .NET 10 Desktop App — Not a Browser App.</strong>
-          TrackBack Zero ships as a self-contained, experimental unsigned <code class="mono">win-x64</code> package (WPF UI + Windows Worker Service + Named Pipes + SQLite). Run full service installation inside a <strong>Windows 11 virtual machine</strong> only.
+      <div class="advisory-note" role="note">
+        <strong>Native Windows 11 desktop application:</strong> TrackBack Zero is built with WPF, a Windows Worker Service, Named Pipes, and embedded SQLite — it is not a browser app. The <code class="inline">v0.1</code> pre-release is experimental and unsigned; install the service only inside a Windows 11 virtual machine.
+      </div>
+    </section>
+
+    <!-- Demo Video -->
+    <section class="block" id="demo">
+      <div class="sec-head">
+        <span class="sec-kicker">Walkthrough</span>
+        <h2>Video demonstration</h2>
+        <p>End-to-end overview of decoy placement, targeted Event 4663 alerts, origin inspection, and user-approved quarantine controls.</p>
+      </div>
+      <div class="video-frame">
+        <video controls preload="metadata" playsinline width="100%">
+          <source src="./demo.mp4" type="video/mp4" />
+          Your browser does not support embedded MP4 playback. You can download the video using the link below.
+        </video>
+        <div class="video-caption">
+          <span>TrackBack Zero v0.1 walkthrough (2:00, 1080p, local Windows 11 run)</span>
+          <a href="./demo.mp4" download>Download MP4 (14.7 MB)</a>
         </div>
       </div>
     </section>
 
-    <!-- 1. Interactive 6-Stage Workflow -->
-    <section id="workflow">
-      <div class="section-header">
-        <div>
-          <span class="eyebrow">Architecture Flow</span>
-          <h2>6-Stage Event 4663 Workflow</h2>
-          <p>Select any stage to inspect the exact local component and responsibility.</p>
-        </div>
+    <!-- 6-Stage Workflow -->
+    <section class="block" id="workflow">
+      <div class="sec-head">
+        <span class="sec-kicker">Architecture</span>
+        <h2>Six-stage Event 4663 workflow</h2>
+        <p>Select a stage to view its responsibility and implementing module.</p>
       </div>
-      <div class="glass-card">
-        <div class="stepper" id="stepper" role="tablist" aria-label="Workflow stages"></div>
-        <div class="step-panel" id="stepPanel" role="tabpanel"></div>
-      </div>
+      <div class="stepper" id="stepper" role="tablist" aria-label="Workflow stages"></div>
+      <div class="step-detail" id="stepDetail" role="tabpanel"></div>
     </section>
 
-    <!-- 2. Synthetic Decoy Inventory -->
-    <section id="decoys">
-      <div class="section-header">
-        <div>
-          <span class="eyebrow">Zero-Secret Strategy</span>
-          <h2>7 Curated Synthetic Decoy Files</h2>
-          <p>Every decoy holds non-functional <code class="mono">Dummy-&lt;hex&gt;</code> values and reserved <code class="mono">.invalid</code> domains.</p>
-        </div>
+    <!-- 7 Synthetic Decoy Files -->
+    <section class="block" id="decoys">
+      <div class="sec-head">
+        <span class="sec-kicker">Synthetic data</span>
+        <h2>Curated decoy files</h2>
+        <p>All seven files contain non-functional <code class="inline">Dummy-&lt;hex&gt;</code> strings and reserved <code class="inline">.invalid</code> domains.</p>
       </div>
-      <div class="glass-card">
-        <div class="filter-row" id="decoyFilters">
-          <button class="filter-btn active" data-folder="ALL">All (7)</button>
-          <button class="filter-btn" data-folder="Account Backup">Account Backup (3)</button>
-          <button class="filter-btn" data-folder="Project Config">Project Config (4)</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Relative Path</th>
-                <th>Format</th>
-                <th>Scope Tag</th>
-                <th>Synthetic Content</th>
-              </tr>
-            </thead>
-            <tbody id="decoyBody"></tbody>
-          </table>
-        </div>
-        <div class="denied-box">
-          <strong>Explicitly Denied:</strong>
-          <code class="mono">AppData</code>
-          <code class="mono">.ssh</code>
-          <code class="mono">.aws</code>
-          <code class="mono">.azure</code>
-          <code class="mono">.kube</code>
-          <code class="mono">.gnupg</code>
-          <code class="mono">.docker</code>
-          <code class="mono">OneDrive*</code>
-          <span>&mdash; reparse points and junctions rejected.</span>
-        </div>
+      <div class="filter-row" id="decoyFilters">
+        <button type="button" class="filter-btn active" data-folder="ALL">All folders (7)</button>
+        <button type="button" class="filter-btn" data-folder="Account Backup">Account Backup (3)</button>
+        <button type="button" class="filter-btn" data-folder="Project Config">Project Config (4)</button>
       </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Path (under user profile)</th>
+              <th>Format</th>
+              <th>Contents</th>
+            </tr>
+          </thead>
+          <tbody id="decoyBody"></tbody>
+        </table>
+      </div>
+      <p class="denied-note">
+        Explicitly denied locations: <code class="inline">AppData</code>, <code class="inline">.ssh</code>, <code class="inline">.aws</code>, <code class="inline">.azure</code>, <code class="inline">.kube</code>, <code class="inline">.gnupg</code>, <code class="inline">.docker</code>, and <code class="inline">OneDrive*</code>. Reparse points and directory junctions are rejected.
+      </p>
     </section>
 
-    <!-- 3. Interactive R001-R012 Scoring Simulator -->
-    <section id="rules">
-      <div class="section-header">
-        <div>
-          <span class="eyebrow">Deterministic Triage</span>
-          <h2>Interactive Scoring Simulator (R001&ndash;R012)</h2>
-          <p>Toggle rules to calculate review priority (0&ndash;100). Scores guide triage — never a malware verdict.</p>
-        </div>
+    <!-- Interactive R001-R012 Scoring Simulator -->
+    <section class="block" id="rules">
+      <div class="sec-head">
+        <span class="sec-kicker">Rule engine v1</span>
+        <h2>Scoring simulator (R001&ndash;R012)</h2>
+        <p>Toggle rules to calculate a review priority score from 0 to 100. Scores prioritize review; they are not a malware verdict.</p>
       </div>
-      <div class="glass-card">
-        <div class="meter-card">
-          <div class="meter-top">
-            <div class="score-readout">
-              <div>
-                <span class="score-big" id="scoreNum">20</span>
-                <span class="score-denom">/ 100</span>
-              </div>
-              <span class="severity-pill sev-Low" id="sevPill">Low</span>
+      <div class="score-panel">
+        <div class="score-top">
+          <div class="score-group">
+            <div>
+              <span class="score-val" id="scoreNum">20</span>
+              <span class="score-of">/ 100</span>
             </div>
-            <button class="btn-sm" type="button" onclick="resetRules()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="1 4 1 10 7 10"/>
-                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
-              </svg>
-              Reset
-            </button>
+            <span class="sev-badge sev-Low" id="sevBadge">Low</span>
           </div>
-          <div class="meter-track" aria-hidden="true">
-            <div class="meter-fill" id="meterFill"></div>
-          </div>
-          <div class="meter-ticks">
-            <span>0 Low</span>
-            <span>22 Medium</span>
-            <span>48 High</span>
-            <span>74 Critical</span>
-            <span>100</span>
-          </div>
+          <button type="button" class="btn-sm" onclick="resetRules()">Reset</button>
         </div>
+        <div class="meter-track" aria-hidden="true">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+        <div class="meter-scale">
+          <span>0 Low</span>
+          <span>22 Medium</span>
+          <span>48 High</span>
+          <span>74 Critical</span>
+          <span>100</span>
+        </div>
+      </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:52px;">On</th>
-                <th style="width:92px;">Rule</th>
-                <th style="width:82px;">Points</th>
-                <th>Explanation</th>
-              </tr>
-            </thead>
-            <tbody id="rulesBody"></tbody>
-          </table>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;">On</th>
+              <th style="width:86px;">Rule</th>
+              <th style="width:76px;">Points</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody id="rulesBody"></tbody>
+        </table>
       </div>
     </section>
 
-    <!-- 4. Verification Box -->
-    <section id="verify">
-      <div class="section-header">
-        <div>
-          <span class="eyebrow">Release Integrity</span>
-          <h2>Verify the v0.1 Package</h2>
-          <p>Confirm your downloaded <code class="mono">TrackBackZero-win-x64.zip</code> matches the official SHA-256 digest before extracting.</p>
-        </div>
+    <!-- Verification -->
+    <section class="block" id="verify">
+      <div class="sec-head">
+        <span class="sec-kicker">Verification</span>
+        <h2>Verify the v0.1 release archive</h2>
+        <p>Compare the SHA-256 digest of <code class="inline">TrackBackZero-win-x64.zip</code> before extraction.</p>
       </div>
-      <div class="glass-card">
-        <div class="verify-stack">
-          <div class="verify-item">
-            <div class="verify-meta">
-              <span class="verify-label">SHA-256 Checksum &middot; TrackBackZero-win-x64.zip</span>
-              <span class="verify-code" id="shaValue">56a93c4f2545d6aee889c62223fb6bb22d4d20df21dc63fa8f8d79ec1a06df6b</span>
-            </div>
-            <button class="btn-sm" type="button" onclick="copyText('shaValue', this)">Copy</button>
+      <div class="verify-list">
+        <div class="verify-box">
+          <div class="verify-meta">
+            <span class="verify-label">Published SHA-256 checksum</span>
+            <span class="verify-code" id="shaValue">56a93c4f2545d6aee889c62223fb6bb22d4d20df21dc63fa8f8d79ec1a06df6b</span>
           </div>
-
-          <div class="verify-item">
-            <div class="verify-meta">
-              <span class="verify-label">PowerShell Integrity Check</span>
-              <span class="verify-code" id="psCmd">Get-FileHash .\TrackBackZero-win-x64.zip -Algorithm SHA256</span>
-            </div>
-            <button class="btn-sm" type="button" onclick="copyText('psCmd', this)">Copy</button>
+          <button type="button" class="btn-sm" onclick="copyText('shaValue', this)">Copy</button>
+        </div>
+        <div class="verify-box">
+          <div class="verify-meta">
+            <span class="verify-label">PowerShell command</span>
+            <span class="verify-code" id="psCmd">Get-FileHash .\TrackBackZero-win-x64.zip -Algorithm SHA256</span>
           </div>
+          <button type="button" class="btn-sm" onclick="copyText('psCmd', this)">Copy</button>
         </div>
       </div>
     </section>
@@ -1000,13 +792,11 @@
 
   <footer>
     <div class="container footer-inner">
-      <div>
-        <strong style="color:var(--text);">TrackBack Zero</strong> &middot; Local-first Windows 11 investigation aid &middot; Team NOTDECIDED (VIT-AP)
-      </div>
+      <div>TrackBack Zero &middot; Team NOTDECIDED (Leader: Vidit Vinod Palarpwar) &middot; VIT-AP</div>
       <div class="footer-links">
         <a href="https://github.com/L-T-GHOST/TrackBack-Zero" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">Releases (v0.1)</a>
-        <a href="#verify">SHA-256</a>
+        <a href="https://github.com/L-T-GHOST/TrackBack-Zero/releases/tag/v0.1" target="_blank" rel="noopener">Release v0.1</a>
+        <a href="./demo.mp4" download>Demo MP4</a>
       </div>
     </div>
   </footer>
@@ -1015,38 +805,38 @@
     const STAGES = [
       {
         num: "01", title: "Prepare", module: "TrackBackZero.Setup / Service",
-        desc: "Installs the local Windows Worker Service, records active telemetry sources, and isolates all evidence inside C:\\ProgramData\\TrackBackZero with zero network uploads."
+        desc: "Registers the local Windows Worker Service, records which event sources are active, and stores all evidence inside C:\\ProgramData\\TrackBackZero without external network uploads."
       },
       {
         num: "02", title: "Place", module: "DecoyPlacement / DecoyGenerator",
-        desc: "Deploys 7 synthetic credential-lookalike files across curated Account Backup and Project Config folders using random Dummy-<hex> strings and reserved .invalid domains."
+        desc: "Creates seven synthetic credential-lookalike files inside Account Backup and Project Config using random Dummy-<hex> strings and reserved .invalid domains."
       },
       {
         num: "03", title: "Notice", module: "SecurityLogSource / Event4663Parser",
-        desc: "Attaches per-file SACLs exclusively to registered decoys. Hardened XML parsing (DTDs prohibited, 64 KB cap) captures matching Windows Security Event 4663 reads."
+        desc: "Applies per-file SACLs only to registered decoys. Hardened XML parsing (DTDs prohibited, 64 KB cap) captures matching Windows Security Event 4663 read records."
       },
       {
         num: "04", title: "Identify", module: "ProcessResolver / Authenticode",
-        desc: "Joins process identity via stable keys (ProcessGUID or PID + start time), hashes the binary with SHA-256, and checks Authenticode signature validity and publisher."
+        desc: "Correlates process identity using stable keys (ProcessGUID or PID + start time), computes the executable SHA-256 hash, and inspects Authenticode signature status."
       },
       {
         num: "05", title: "Connect", module: "FileOrigin / SysmonParser",
-        desc: "Extracts Mark-of-the-Web (:Zone.Identifier) while stripping sensitive URL query tokens, and optionally correlates Sysmon process, registry, DNS, and network events."
+        desc: "Reads Mark-of-the-Web (:Zone.Identifier) while stripping sensitive URL query tokens, and optionally attaches Sysmon process, registry, DNS, and network context."
       },
       {
         num: "06", title: "Review", module: "RuleEngine / QuarantineService",
-        desc: "Scores triage priority with deterministic rules R001–R012 in the 7-tab WPF app. Supports redacted report export, Expected allowlisting, and two-step confirmed quarantine."
+        desc: "Calculates priority with rules R001–R012 inside the 7-tab WPF app. Exports redacted reports, supports expected-program allowlisting, and requires two confirmations for optional quarantine."
       }
     ];
 
     const DECOYS = [
-      { folder: "Account Backup", path: "Account Backup\\accounts-backup.txt", format: "TXT", tag: "Account", note: "Fake mail/VPN entries on *.example.invalid" },
-      { folder: "Account Backup", path: "Account Backup\\passwords-export.csv", format: "CSV", tag: "Account", note: "CSV rows with random Dummy-<hex> credentials" },
-      { folder: "Account Backup", path: "Account Backup\\vault-export.json", format: "JSON", tag: "Vault", note: "Generic lookalike (not any real password manager)" },
-      { folder: "Project Config", path: "Project Config\\.env", format: "ENV", tag: "Config", note: "Fake DB_PASSWORD and API_KEY placeholders" },
-      { folder: "Project Config", path: "Project Config\\settings.ini", format: "INI", tag: "Config", note: "Fake ftp.example.invalid backup credentials" },
-      { folder: "Project Config", path: "Project Config\\app.config", format: "XML", tag: "Config", note: "Fake SmtpHost & SmtpPassword appSettings" },
-      { folder: "Project Config", path: "Project Config\\service-accounts.json", format: "JSON", tag: "Config", note: "Fake db.example.invalid svc_report record" }
+      { folder: "Account Backup", path: "Account Backup\\accounts-backup.txt", format: "TXT", note: "Fake mail and VPN entries on *.example.invalid" },
+      { folder: "Account Backup", path: "Account Backup\\passwords-export.csv", format: "CSV", note: "Generic CSV rows with random Dummy-<hex> values" },
+      { folder: "Account Backup", path: "Account Backup\\vault-export.json", format: "JSON", note: "Generic lookalike (not tied to any real password manager)" },
+      { folder: "Project Config", path: "Project Config\\.env", format: "ENV", note: "Fake DB_PASSWORD and API_KEY placeholders" },
+      { folder: "Project Config", path: "Project Config\\settings.ini", format: "INI", note: "Fake ftp.example.invalid backup credentials" },
+      { folder: "Project Config", path: "Project Config\\app.config", format: "XML", note: "Fake SmtpHost and SmtpPassword appSettings" },
+      { folder: "Project Config", path: "Project Config\\service-accounts.json", format: "JSON", note: "Fake db.example.invalid svc_report record" }
     ];
 
     const RULES = [
@@ -1066,50 +856,41 @@
 
     // Stepper
     const stepper = document.getElementById("stepper");
-    const stepPanel = document.getElementById("stepPanel");
-
+    const stepDetail = document.getElementById("stepDetail");
     function selectStage(idx) {
-      document.querySelectorAll(".step-btn").forEach((el, i) => {
-        const isActive = i === idx;
-        el.classList.toggle("active", isActive);
-        el.setAttribute("aria-selected", isActive ? "true" : "false");
+      document.querySelectorAll(".step-btn").forEach((b, i) => {
+        const active = i === idx;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
       });
       const s = STAGES[idx];
-      stepPanel.innerHTML = `
+      stepDetail.innerHTML = `
         <div>
-          <div class="step-panel-kicker">Stage ${s.num} of 06</div>
-          <h3>${s.title}</h3>
+          <h3>${s.num}. ${s.title}</h3>
           <p>${s.desc}</p>
         </div>
-        <span class="module-chip">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-          </svg>
-          ${s.module}
-        </span>
+        <span class="module-pill">${s.module}</span>
       `;
     }
-
-    STAGES.forEach((s, idx) => {
+    STAGES.forEach((s, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "step-btn";
       btn.setAttribute("role", "tab");
-      btn.innerHTML = `<span class="step-code">STEP ${s.num}</span><span class="step-name">${s.title}</span>`;
-      btn.addEventListener("click", () => selectStage(idx));
+      btn.innerHTML = `<span class="step-num">${s.num}</span><span class="step-title">${s.title}</span>`;
+      btn.addEventListener("click", () => selectStage(i));
       stepper.appendChild(btn);
     });
     selectStage(0);
 
-    // Decoys table
+    // Decoys
     const decoyBody = document.getElementById("decoyBody");
     function renderDecoys(filter) {
-      const rows = filter === "ALL" ? DECOYS : DECOYS.filter(d => d.folder === filter);
-      decoyBody.innerHTML = rows.map(d => `
+      const items = filter === "ALL" ? DECOYS : DECOYS.filter(d => d.folder === filter);
+      decoyBody.innerHTML = items.map(d => `
         <tr>
-          <td><code class="mono">%USERPROFILE%\\${d.path}</code></td>
-          <td><span class="mono-pill">${d.format}</span></td>
-          <td><span class="tag ${d.folder === "Project Config" ? "cyan" : ""}">${d.tag}</span></td>
+          <td><code class="inline">%USERPROFILE%\\${d.path}</code></td>
+          <td><span class="fmt-badge">${d.format}</span></td>
           <td style="color:var(--muted);">${d.note}</td>
         </tr>
       `).join("");
@@ -1125,37 +906,35 @@
 
     // Rule simulator
     const rulesBody = document.getElementById("rulesBody");
-    const activeSet = new Set(RULES.filter(r => r.defaultOn).map(r => r.id));
+    const selected = new Set(RULES.filter(r => r.defaultOn).map(r => r.id));
 
     function updateScore() {
-      let total = 0;
-      RULES.forEach(r => { if (activeSet.has(r.id)) total += r.pts; });
-      const score = Math.max(0, Math.min(100, total));
+      let sum = 0;
+      RULES.forEach(r => { if (selected.has(r.id)) sum += r.pts; });
+      const score = Math.max(0, Math.min(100, sum));
 
-      let label = "Low", cls = "sev-Low", color = "var(--emerald)";
-      if (score >= 74) { label = "Critical"; cls = "sev-Critical"; color = "var(--rose)"; }
-      else if (score >= 48) { label = "High"; cls = "sev-High"; color = "var(--amber)"; }
-      else if (score >= 22) { label = "Medium"; cls = "sev-Medium"; color = "var(--cyan)"; }
+      let label = "Low", cls = "sev-Low", bar = "#155e4b";
+      if (score >= 74) { label = "Critical"; cls = "sev-Critical"; bar = "#991b1b"; }
+      else if (score >= 48) { label = "High"; cls = "sev-High"; bar = "#b45309"; }
+      else if (score >= 22) { label = "Medium"; cls = "sev-Medium"; bar = "#92400e"; }
 
       document.getElementById("scoreNum").textContent = score;
-      const pill = document.getElementById("sevPill");
-      pill.textContent = label;
-      pill.className = `severity-pill ${cls}`;
+      const badge = document.getElementById("sevBadge");
+      badge.textContent = label;
+      badge.className = `sev-badge ${cls}`;
 
       const fill = document.getElementById("meterFill");
       fill.style.width = `${score}%`;
-      fill.style.backgroundColor = color;
+      fill.style.backgroundColor = bar;
     }
 
     function renderRules() {
       rulesBody.innerHTML = RULES.map(r => {
-        const checked = activeSet.has(r.id);
+        const isOn = selected.has(r.id);
         return `
-          <tr class="rule-row ${r.locked ? "locked" : ""} ${checked ? "is-on" : ""}" data-rule="${r.id}">
-            <td>
-              <input class="rule-check" type="checkbox" ${checked ? "checked" : ""} ${r.locked ? "disabled" : ""} aria-label="Toggle ${r.id}" data-id="${r.id}" />
-            </td>
-            <td><code class="mono">${r.id}</code></td>
+          <tr class="rule-row ${r.locked ? "locked" : ""} ${isOn ? "selected" : ""}">
+            <td><input class="rule-check" type="checkbox" ${isOn ? "checked" : ""} ${r.locked ? "disabled" : ""} data-id="${r.id}" aria-label="Toggle ${r.id}" /></td>
+            <td><code class="inline">${r.id}</code></td>
             <td><span class="pts ${r.pts >= 0 ? "pts-pos" : "pts-neg"}">${r.pts >= 0 ? "+" + r.pts : r.pts}</span></td>
             <td>${r.desc}</td>
           </tr>
@@ -1166,9 +945,9 @@
         row.addEventListener("click", (e) => {
           const cb = row.querySelector(".rule-check");
           if (e.target !== cb) cb.checked = !cb.checked;
-          if (cb.checked) activeSet.add(cb.dataset.id);
-          else activeSet.delete(cb.dataset.id);
-          row.classList.toggle("is-on", cb.checked);
+          if (cb.checked) selected.add(cb.dataset.id);
+          else selected.delete(cb.dataset.id);
+          row.classList.toggle("selected", cb.checked);
           updateScore();
         });
       });
@@ -1176,34 +955,23 @@
     }
 
     function resetRules() {
-      activeSet.clear();
-      RULES.filter(r => r.defaultOn).forEach(r => activeSet.add(r.id));
+      selected.clear();
+      RULES.filter(r => r.defaultOn).forEach(r => selected.add(r.id));
       renderRules();
     }
     renderRules();
 
-    // Copy helper
     function copyText(id, btn) {
       const text = document.getElementById(id).textContent.trim();
       navigator.clipboard.writeText(text).then(() => {
-        const original = btn.textContent;
-        btn.textContent = "Copied \u2713";
+        const old = btn.textContent;
+        btn.textContent = "Copied";
         btn.classList.add("copied");
         setTimeout(() => {
-          btn.textContent = original;
+          btn.textContent = old;
           btn.classList.remove("copied");
-        }, 1600);
+        }, 1500);
       });
-    }
-
-    function handleDemoClick(e) {
-      const href = document.getElementById("demoVideoBtn").getAttribute("href");
-      if (href && href.startsWith("#YOUR_GOOGLE_DRIVE")) {
-        e.preventDefault();
-        alert("Replace #YOUR_GOOGLE_DRIVE_DEMO_VIDEO_URL in docs/index.html with your public Google Drive demo video link.");
-        return false;
-      }
-      return true;
     }
   </script>
 </body>
