@@ -1,4 +1,32 @@
+# Build outputs
 bin/
 obj/
+publish/
+publish-app/
+package/
+*.zip
+
+# Runtime & local evidence files
 *.db
+*.db-wal
+*.db-shm
 *.log
+
+# IDE / OS
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Secrets & local environment files (none used by TrackBack Zero, guarded defensively)
+.env
+.env.*
+*.key
+*.pfx
+*.pem
+
+# Optional: uncomment if you do not want hackathon draft scripts in the public repo
+# hackathon_submission/
+TrackBackZero_Final_Submission/
+.vercel/
